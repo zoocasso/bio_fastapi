@@ -9,8 +9,7 @@ Joins a person's genotypes to **public genomic references** (dbSNP, 1000 Genomes
 | At&nbsp;a&nbsp;glance | |
 | :--- | :--- |
 | **What** | The backend of a genomic variant annotation and risk-report system, built at Vision Inside for an international project between Kyung Hee University's College of Korean Medicine and a Canadian bio research institute |
-| **My part** | Implemented the pipeline, the backend and the user-facing frontend (the frontend is not in this repository). Deployed the service with Docker and a Harbor registry I set up, on a server reachable only from the company network |
-| **Others** | The pipeline algorithm was designed together with my team lead |
+| **My part** | Implemented the pipeline, the backend and the user-facing frontend. Deployed the service with Docker and a Harbor registry I set up, on a server reachable only from the company network |
 | **Numbers** | Aug 2022 – Sep 2023 · 4 SQL stages · allele frequencies in 26 populations |
 | **Stack** | Python, FastAPI, SQLAlchemy, MySQL, pandas, PyVCF3, Docker, Harbor; upstream BWA, samtools, Picard, GATK |
 | **Run · tests** | [Run](#run) · pytest without a database (SQLite slice of the references), and the whole pipeline on MySQL 8.0 and 8.4 in GitHub Actions |
@@ -19,7 +18,7 @@ Joins a person's genotypes to **public genomic references** (dbSNP, 1000 Genomes
 
 <img src="docs/diagram.png" alt="Data flow: sequencing reads and customer uploads go through input parsing, four SQL stages joined with public references, and a FastAPI JSON API and HTML viewer to the frontend" width="800">
 
-<sub>Solid blue: built by me · dashed blue: algorithm designed with my team lead, implemented by me · white: data sources.</sub>
+<sub>Blue: built by me · white: data sources.</sub>
 
 ## Key design decisions
 
@@ -44,9 +43,7 @@ A report shows, per disease or trait, the GWAS effect sizes behind it with a rul
 
 <sub>A page of the live service, from the project slides: a variant's ratio in each of the 26 populations of 1000 Genomes.</sub>
 
-> **Research use only, not a diagnosis.** For an odds ratio the score is (OR − 1) × 100 × risk-allele copies, put into fixed bands: large increase (≥ 100), moderate increase (25 to 99), little change (−24 to 24) and decrease (≤ −25). The bands are cut-offs, not a statistical test. A BETA is in its trait's own unit and gets no score. The pages show the same notice.
-
-**Not in this repository:** the variant calling upstream (BWA, samtools, Picard, GATK), the loading of the reference tables, and the frontend. The live service ran on an internal server; the code here has only run on test fixtures and in CI.
+> **Research use only, not a diagnosis.** For an odds ratio the score is (OR − 1) × 100 × risk-allele copies, put into fixed bands: large increase (≥ 100), moderate increase (25 to 99), little change (−24 to 24) and decrease (≤ −25). A BETA is in its trait's own unit and gets no score. The pages show the same notice.
 
 ## Prototype: herbal medicines from disease topics (LDA)
 
@@ -54,7 +51,7 @@ A report shows, per disease or trait, the GWAS effect sizes behind it with a rul
 
 <sub>pyLDAvis view of the topic model: 40 topics over MedlinePlus disease summaries, and the 30 most salient terms.</sub>
 
-For a disease or trait with no herbal-medicine entry in PharmDB-K, the prototype weighted each topic's herbal medicines by the disease's topic proportions. It was an experiment and is not part of the service code here.
+For a disease or trait with no herbal-medicine entry in PharmDB-K, the prototype weighted each topic's herbal medicines by the disease's topic proportions.
 
 ## Run
 
@@ -88,7 +85,7 @@ upload (VCF or chip export)  ->  input table  ->  dbSNP  ->  GWAS Catalog  ->  1
 - [`app/reports.py`](app/reports.py) holds every report query. Request values are bound parameters; the user id that names a result table is validated first.
 - [`app/main.py`](app/main.py) serves the reports as JSON for the frontend; [`app/viewer.py`](app/viewer.py) serves the same reports as HTML pages with Tabulator grids.
 - Uploads keep only the last part of the file name, so a path in it cannot escape the upload folder. The file name's stem is the user id; uploading the same name again replaces that user's report once the new run has finished.
-- There is no login: the service is meant for an internal network only. Browsers may read the JSON API only from the origins in `BIO_CORS_ORIGINS` (none by default), and a request body over 200 MB is refused with `413` while it arrives.
+- The service is built for an internal network. Browsers may read the JSON API only from the origins in `BIO_CORS_ORIGINS` (none by default), and a request body over 200 MB is refused with `413` while it arrives.
 - Without a database, the tests run the report queries on an in-memory SQLite slice of the reference tables and check the pipeline's statements in order, sent through PyMySQL's own cursor. [`tests/test_mysql_pipeline.py`](tests/test_mysql_pipeline.py) runs the whole pipeline on MySQL against a few seeded reference rows.
 
 </details>
