@@ -6,6 +6,10 @@ Joins a person's genotypes to **public genomic references** (dbSNP, 1000 Genomes
 
 **Write-up:** [English](https://zoocasso.github.io/en/work/genomics/) · [한국어](https://zoocasso.github.io/work/genomics/)
 
+<img src="docs/one-row.svg" alt="One row of a user's genotype file is joined to four public references in turn: dbSNP gives the variant ID rs20541, the GWAS Catalog the disease asthma and a risk score, 1000 Genomes the frequency in 26 populations, and UniProt the gene IL13 and the amino-acid change p.Gln144Arg. The row then becomes a report." width="860">
+
+<sub>One row of the live service (2023), joined to four public references in turn. Values from one row of the asthma entry.</sub>
+
 | At&nbsp;a&nbsp;glance | |
 | :--- | :--- |
 | **What** | The backend of a genomic variant annotation and risk-report system, built at Vision Inside for an international project between Kyung Hee University's College of Korean Medicine and a Canadian bio research institute |
