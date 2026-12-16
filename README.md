@@ -4,7 +4,7 @@
 
 Joins a person's genotypes to **public genomic references** (dbSNP, 1000 Genomes, GWAS Catalog, UniProt) in four SQL stages and serves a report per disease or trait. Built at Vision Inside, Aug 2022 – Sep 2023.
 
-**Write-up:** [English](https://zoocasso.github.io/en/work/genomics/) · [한국어](https://zoocasso.github.io/work/genomics/)
+**Write-up:** [English](https://zoocasso.github.io/en/work/genomics/) · [한국어](https://zoocasso.github.io/kr/work/genomics/)
 
 <img src="docs/one-row.svg" alt="One row of a user's genotype file is joined to four public references in turn: dbSNP gives the variant ID rs20541, the GWAS Catalog the disease asthma and a risk score, 1000 Genomes the frequency in 26 populations, and UniProt the gene IL13 and the amino-acid change p.Gln144Arg. The row then becomes a report." width="860">
 
