@@ -31,13 +31,11 @@ Joins a person's genotypes to **public genomic references** (dbSNP, 1000 Genomes
 - **Public references in MySQL, joined in stages.** dbSNP and 1000 Genomes were loaded one table per chromosome, and the annotation runs as four SQL stages: dbSNP and 1000 Genomes are joined on position and alleles, the GWAS Catalog and UniProt on rsID (and alleles). Each stage writes a table that the next stage reads.
 - **A rule-based score, not a prediction.** The risk score comes straight from the published GWAS effect sizes with a fixed rule (below), so each score can be traced to the study behind it.
 - **A JSON API for a separate frontend.** The pages that the server rendered itself were later split into a JSON API, so the frontend could be built on its own.
-- **Deployed with Docker** through a Harbor registry I set up, on a server reachable only from the company network.
 
 **Added in this repository**
 
 - **One run at a time, and a report is never missing.** The stage tables are shared, so a run holds a MySQL named lock, and the finished result replaces the user's old one in a single `RENAME TABLE`.
 - **Unknown is not zero.** A no-call, or a genotype that is not the variant's REF or ALT (the other strand, I/D coding), gets unknown copies and no score instead of 0. An upload with none of its variants in dbSNP, usually another genome build, is refused with `422`.
-- **Tested with and without a database.** Report queries run against an in-memory SQLite slice of the references; the whole pipeline runs on MySQL 8.0 and 8.4 in GitHub Actions.
 
 ## What a report contains
 
@@ -45,7 +43,7 @@ A report shows, per disease or trait, the GWAS effect sizes behind it with a rul
 
 <img src="docs/live-1000g-populations.png" alt="Live service page: a variant's ratio in each of the 26 populations of 1000 Genomes, with superpopulation and population name" width="400">
 
-<sub>A page of the live service, from the project slides: a variant's ratio in each of the 26 populations of 1000 Genomes.</sub>
+<sub>A page of the live service, from the project slides.</sub>
 
 > **Research use only, not a diagnosis.** For an odds ratio the score is (OR − 1) × 100 × risk-allele copies, put into fixed bands: large increase (≥ 100), moderate increase (25 to 99), little change (−24 to 24) and decrease (≤ −25). A BETA is in its trait's own unit and gets no score. The pages show the same notice.
 
@@ -84,7 +82,7 @@ upload (VCF or chip export)  ->  input table  ->  dbSNP  ->  GWAS Catalog  ->  1
 ```
 
 - [`app/inputs.py`](app/inputs.py) reads the genotypes (PyVCF3 for VCF, pandas for chip exports) into rows keyed by chromosome-position-ref-alt or by rsID. It normalizes chromosome names (`chr1` → `1`, `chrM` → `MT`, chip codes 23–26 and `XY` → X, Y, X, MT) and alleles (upper case), so the SQL compares them exactly. A VCF variant is keyed by the ALT the person carries, so a `0/2` call is not read as the first ALT.
-- [`app/pipeline.py`](app/pipeline.py) runs the four SQL stages in [`app/sql/`](app/sql/). Each stage builds the next table from the previous one with an index on the next join key. dbSNP and 1000 Genomes are one table per chromosome, so their stage files are templates run for chromosomes 1–22, X, Y and MT. A run takes a MySQL named lock, clears the stage tables before and after, and renames the final table to the user's result table, `result_<user>`.
+- [`app/pipeline.py`](app/pipeline.py) runs the four SQL stages in [`app/sql/`](app/sql/). Each stage builds the next table from the previous one with an index on the next join key. dbSNP and 1000 Genomes are one table per chromosome, so their stage files are templates run for chromosomes 1–22, X, Y and MT. A run clears the stage tables before and after, and the final table becomes the user's result table, `result_<user>`.
 - The GWAS stage keeps an association when its risk allele is the variant's REF or ALT, and counts the person's copies of it.
 - [`app/reports.py`](app/reports.py) holds every report query. Request values are bound parameters; the user id that names a result table is validated first.
 - [`app/main.py`](app/main.py) serves the reports as JSON for the frontend; [`app/viewer.py`](app/viewer.py) serves the same reports as HTML pages with Tabulator grids.
